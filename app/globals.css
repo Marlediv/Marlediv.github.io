@@ -22,13 +22,15 @@
   --border: rgba(4, 129, 139, 0.18);
   --border-strong: rgba(0, 178, 190, 0.38);
 
-  --accent-blue: #008e9a;
+  --accent-blue: #00616d;
   --accent-blue-foreground: #f4ffff;
+  --primary-action-hover: #005a65;
+  --primary-action-hover-brightness: 1;
   --accent-violet: #007783;
   --accent-violet-soft: rgba(0, 174, 184, 0.12);
 
   --success: #0b9c72;
-  --danger: #d84343;
+  --danger: #a72c2c;
 
   --radius-sm: 0.7rem;
   --radius-md: 1rem;
@@ -50,6 +52,8 @@
 
   --accent-blue: #20dce5;
   --accent-blue-foreground: #011012;
+  --primary-action-hover: var(--accent-blue);
+  --primary-action-hover-brightness: 1.1;
   --accent-violet: #00aeb9;
   --accent-violet-soft: rgba(0, 216, 226, 0.1);
 
@@ -71,6 +75,7 @@
   --color-border-strong: var(--border-strong);
   --color-accent-blue: var(--accent-blue);
   --color-accent-blue-foreground: var(--accent-blue-foreground);
+  --color-primary-action-hover: var(--primary-action-hover);
   --color-accent-violet: var(--accent-violet);
   --color-accent-violet-soft: var(--accent-violet-soft);
   --color-success: var(--success);
