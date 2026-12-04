@@ -32,8 +32,8 @@ export function ProjectDetail({ project }: { project: Project }) {
       <h1 className="mt-3 font-display text-3xl font-semibold text-foreground sm:text-4xl">{project.title}</h1>
       <p className="mt-4 text-base leading-relaxed text-muted-foreground">{project.shortDescription}</p>
 
-      <div className="mt-8 aspect-[16/9] overflow-hidden rounded-[var(--radius-lg)] border border-border">
-        <ProjectCover variant={project.coverVariant} />
+      <div className={`mt-8 overflow-hidden rounded-[var(--radius-lg)] border border-border ${project.coverImage ? "aspect-[5/3]" : "aspect-[16/9]"}`}>
+        <ProjectCover variant={project.coverVariant} image={project.coverImage} />
       </div>
 
       {(project.githubUrl || project.liveUrl || project.documentationUrl) && (

@@ -15,7 +15,7 @@ export function ProjectCard({ project, headingLevel: Heading = "h3" }: { project
     <Card className="group/project-card flex flex-col overflow-hidden">
       {/* Dekoratives Cover: der Titel darunter ist der eigentliche Link, daher für Tastatur und Screenreader ausgeblendet. */}
       <Link href={`/projekte/${project.slug}`} tabIndex={-1} aria-hidden="true" className="block aspect-[5/3] overflow-hidden">
-        <ProjectCover variant={project.coverVariant} className="h-full w-full" />
+        <ProjectCover variant={project.coverVariant} image={project.coverImage} decorative className="h-full w-full" />
       </Link>
 
       <div className="flex flex-1 flex-col p-6">

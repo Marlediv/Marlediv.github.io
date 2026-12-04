@@ -34,6 +34,7 @@ export type Project = {
   priority: number;
   /** Referenziert eine lokal generierte SVG-Cover-Variante, siehe components/projects/project-cover.tsx */
   coverVariant: "pipeline" | "streaming" | "assistant" | "quality";
+  coverImage?: { src: string; alt: string };
   evidence: ProjectEvidence[];
   githubUrl?: string;
   liveUrl?: string;
@@ -105,11 +106,21 @@ export const projects: Project[] = [
     featured: true,
     priority: 2,
     coverVariant: "pipeline",
+    coverImage: {
+      src: "/projects/databricks-retail-flow.svg",
+      alt: "Databricks-Datenfluss: CSV-Import in Bronze, Kundenhistorisierung in Silver und Umsatz-KPIs in Gold. SQL-Abfragen prüfen die Datenqualität.",
+    },
     evidence: [
       {
         type: "repository",
         label: "Repository auf GitHub",
         href: "https://github.com/Marlediv/databricks-retail-lakehouse",
+      },
+      {
+        type: "documentation",
+        label: "SQL-Validierung im Projekt",
+        href: "https://github.com/Marlediv/databricks-retail-lakehouse/blob/main/sql/06_validation.sql",
+        note: "Zeilenzahlen und Eindeutigkeit der aktuellen Kundendatensätze.",
       },
     ],
     githubUrl: "https://github.com/Marlediv/databricks-retail-lakehouse",
@@ -138,11 +149,21 @@ export const projects: Project[] = [
     featured: true,
     priority: 3,
     coverVariant: "streaming",
+    coverImage: {
+      src: "/projects/snowflake-data-flow.svg",
+      alt: "Snowflake-Schichten: CSV-Daten in RAW, historisierte Dimensionen in CORE, Fakten und KPIs in MART. Streams, Tasks und Monitoring begleiten den Datenfluss.",
+    },
     evidence: [
       {
         type: "repository",
         label: "Repository auf GitHub",
         href: "https://github.com/Marlediv/snowflake-mini-data-platform",
+      },
+      {
+        type: "documentation",
+        label: "Architektur und Datenfluss im Projekt",
+        href: "https://github.com/Marlediv/snowflake-mini-data-platform/blob/main/README.md",
+        note: "Schichten, Streams, Task-Kette und Monitoring-Sichten im öffentlichen Runbook.",
       },
     ],
     githubUrl: "https://github.com/Marlediv/snowflake-mini-data-platform",
