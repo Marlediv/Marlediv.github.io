@@ -1,43 +1,23 @@
 ---
-title: "RAG-Systeme in der Praxis"
-description: "Retrieval-Augmented Generation klingt in der Theorie einfach. In der Praxis entscheidet vor allem die Datenaufbereitung über Erfolg oder Misserfolg."
+title: "RAG als Lernnotiz: Erst die Fundstellen prüfen"
+description: "Ein kleiner Versuchsplan für Dokumentaufbereitung, Text- und Vektorsuche sowie nachvollziehbare Antworten mit Quellen."
 date: "2026-03-02"
 category: "AI"
-tags: ["RAG", "LLM", "Vector Search"]
+tags: ["RAG", "Retrieval", "Evaluation"]
 ---
 
-Retrieval-Augmented Generation (RAG) verspricht, Sprachmodelle mit aktuellem, unternehmensspezifischem Wissen zu verbinden, ohne sie neu zu trainieren. Das Grundprinzip ist schnell erklärt: Relevante Textausschnitte werden zur Laufzeit gesucht und dem Modell als Kontext mitgegeben. Die eigentliche Herausforderung liegt jedoch selten im Modell – sie liegt in der Datenaufbereitung davor.
+Bei Retrieval-Augmented Generation, kurz RAG, bekommt ein Sprachmodell zur Antwort passende Ausschnitte aus einer Wissensbasis. Mich interessiert dabei zuerst eine Frage: Würde die richtige Stelle überhaupt gefunden? Eine schön geschriebene Antwort hilft wenig, wenn sie sich auf den falschen Absatz stützt.
 
-## Chunking ist keine Nebensache
+Das hier ist eine Lernnotiz mit einem Versuchsaufbau, kein Bericht aus einem produktiven Einsatz.
 
-Wie ein Dokument in Abschnitte zerlegt wird, entscheidet maßgeblich über die Qualität der späteren Antworten. Zu kleine Abschnitte verlieren Kontext, zu große verwässern die semantische Suche.
+## Ein kleiner Testkorpus statt gleich das ganze Archiv
 
-```python
-def chunk_text(text, max_tokens=300, overlap=50):
-    words = text.split()
-    chunks = []
-    start = 0
-    while start < len(words):
-        end = start + max_tokens
-        chunks.append(" ".join(words[start:end]))
-        start = end - overlap
-    return chunks
-```
+Ich würde mit wenigen öffentlichen Beispieldokumenten anfangen. Dazu kommen Fragen mit bekannten Fundstellen und ein paar Fragen, für die das Material bewusst keine Antwort enthält. Eine Tabelle mit Artikelnummern ist zum Beispiel interessant: Beim Aufteilen sollte die Überschrift mit den betreffenden Zeilen verbunden bleiben. Sonst findet das System womöglich den richtigen Wert, aber ohne die Information, wofür er steht.
 
-Ein Überlappungsbereich zwischen aufeinanderfolgenden Abschnitten hilft, Informationen nicht genau an einer Chunk-Grenze zu verlieren.
+Für jeden gefundenen Ausschnitt würde ich Dokument und Abschnitt mitführen. So lässt sich später unterscheiden, ob die Suche den richtigen Ausschnitt geliefert hat und ob die Antwort ihn tatsächlich richtig verwendet.
 
-## Embeddings sind nur so gut wie ihre Quelle
+## Zwei Suchen, dieselben Fragen
 
-Ein sauber gechunktes Dokument, aber mit inkonsistenter Formatierung, führt trotzdem zu schwachen Suchergebnissen. Tabellen, die beim Textextrahieren zerfallen, oder Überschriften, die keinen erkennbaren Bezug mehr zum folgenden Absatz haben, verschlechtern die Qualität der Embeddings spürbar – unabhängig davon, welches Embedding-Modell verwendet wird.
+Bei einer exakten Artikelnummer ist die Stichwortsuche eine gute Vergleichsbasis. Bei einer Frage, die denselben Inhalt anders formuliert, kann die Vektorsuche zusätzliche Treffer liefern. Ich würde beide Verfahren mit denselben Fragen vergleichen. Erst danach lohnt sich für mich ein Test mit kombinierter Suche oder einer zusätzlichen Neusortierung der Treffer. Ein Beispiel für diese Trennung zeigt die [Dokumentation zu Azure AI Search](https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking).
 
-## Retrieval ist mehr als Ähnlichkeitssuche
-
-Reine Vektor-Ähnlichkeit liefert oft thematisch passende, aber nicht unbedingt die relevantesten Ergebnisse. In der Praxis hat sich eine Kombination bewährt: Vektorsuche für semantische Nähe, kombiniert mit klassischer Stichwortsuche und einem nachgelagerten Reranking der Top-Kandidaten.
-
-## Quellenangaben sind kein Bonus-Feature
-
-Ein RAG-System ohne nachvollziehbare Quellenangabe wirkt zunächst überzeugend, verliert aber schnell an Vertrauen, sobald eine Antwort falsch ist. Jede generierte Antwort sollte auf die tatsächlich verwendeten Textausschnitte zurückführen – nicht nur aus Transparenzgründen, sondern auch, um Fehler in der Wissensbasis selbst leichter zu erkennen.
-
-## Fazit
-
-Ein RAG-System ist kein reines Modellthema, sondern zu großen Teilen ein Data-Engineering-Problem: saubere Aufbereitung, durchdachtes Chunking und nachvollziehbares Retrieval entscheiden am Ende deutlich stärker über die Qualität als die Wahl des Sprachmodells selbst.
+Der Test hat für mich zwei getrennte Ergebnisse: Liegt die erwartete Fundstelle unter den ersten Treffern? Und belegt diese Stelle die Antwort tatsächlich? Bei Fragen ohne Beleg soll die Antwort das offen sagen. Damit lässt sich wenigstens erkennen, ob ich an der Dokumentaufbereitung, an der Suche oder an der Antwort selbst arbeiten muss.
