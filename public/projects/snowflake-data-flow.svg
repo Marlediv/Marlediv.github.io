@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+<rect width="800" height="480" fill="#101c24"/>
+<path d="M56 429H744 M56 161H744" stroke="#304753"/>
+<path d="M728 49v24 M716 61h24" stroke="#6b8793" stroke-width="2"/>
+<text x="56" y="71" fill="#92cbff" font-family="system-ui,sans-serif" font-size="21" font-weight="700" letter-spacing="2">SNOWFLAKE / PORTFOLIO-PROJEKT</text>
+<text x="56" y="132" fill="#f3f9ff" font-family="system-ui,sans-serif" font-size="48" font-weight="700">Vom Delta zur Kennzahl</text>
+<rect x="56" y="218" width="207" height="127" rx="14" fill="#1b303a" stroke="#507180" stroke-width="2"/>
+<rect x="72" y="236" width="36" height="5" rx="2.5" fill="#92cbff"/>
+<text x="72" y="277" fill="#f3f9ff" font-family="system-ui,sans-serif" font-size="32" font-weight="700">RAW</text>
+<text x="72" y="315" fill="#c6d9e5" font-family="system-ui,sans-serif" font-size="24">CSV-Landing</text>
+<path d="M271 280h15m-5-5 5 5-5 5" fill="none" stroke="#92cbff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="296" y="218" width="207" height="127" rx="14" fill="#1b303a" stroke="#507180" stroke-width="2"/>
+<rect x="312" y="236" width="36" height="5" rx="2.5" fill="#92cbff"/>
+<text x="312" y="277" fill="#f3f9ff" font-family="system-ui,sans-serif" font-size="32" font-weight="700">CORE</text>
+<text x="312" y="315" fill="#c6d9e5" font-family="system-ui,sans-serif" font-size="24">SCD Typ 2</text>
+<path d="M511 280h15m-5-5 5 5-5 5" fill="none" stroke="#92cbff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="536" y="218" width="207" height="127" rx="14" fill="#1b303a" stroke="#507180" stroke-width="2"/>
+<rect x="552" y="236" width="36" height="5" rx="2.5" fill="#92cbff"/>
+<text x="552" y="277" fill="#f3f9ff" font-family="system-ui,sans-serif" font-size="32" font-weight="700">MART</text>
+<text x="552" y="315" fill="#c6d9e5" font-family="system-ui,sans-serif" font-size="24">Fakten &amp; KPIs</text>
+<text x="56" y="403" fill="#92cbff" font-family="system-ui,sans-serif" font-size="19" font-weight="700" letter-spacing="1.5">STREAMS &amp; TASKS  /  MONITORING</text>
+</svg>

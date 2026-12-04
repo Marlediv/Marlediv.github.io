@@ -1,10 +1,31 @@
+import Image from "next/image";
+import type { Project } from "@/content/projects";
+
 type CoverVariant = "pipeline" | "streaming" | "assistant" | "quality";
 
 /**
  * Abstrakte, lokal generierte SVG-Cover pro Projekttyp – keine externen Bilder,
  * keine Stockfotos. Jede Variante deutet den technischen Charakter des Projekts an.
  */
-export function ProjectCover({ variant, className }: { variant: CoverVariant; className?: string }) {
+export function ProjectCover({ variant, className, image, decorative = false }: {
+  variant: CoverVariant;
+  className?: string;
+  image?: Project["coverImage"];
+  decorative?: boolean;
+}) {
+  if (image) {
+    return (
+      <Image
+        src={image.src}
+        alt={decorative ? "" : image.alt}
+        width={800}
+        height={480}
+        unoptimized
+        className={`${className ?? "h-full w-full"} object-contain`}
+      />
+    );
+  }
+
   const commonProps = {
     viewBox: "0 0 400 240",
     className: className ?? "h-full w-full",
