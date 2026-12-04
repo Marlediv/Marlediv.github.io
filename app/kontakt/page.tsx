@@ -20,8 +20,8 @@ export default function KontaktPage() {
       </h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
         Ob konkretes Projekt, offene Stelle oder eine technische Frage zu Datenplattformen und Automatisierung –
-        schreiben Sie mir direkt per E-Mail oder nutzen Sie das Formular. Es bereitet eine Nachricht in Ihrem
-        E-Mail-Programm vor; es werden keine Daten an einen Server übertragen.
+        schreiben Sie mir direkt per E-Mail oder nutzen Sie das Formular. Sie können die Nachricht in Ihrem
+        E-Mail-Programm öffnen oder den Entwurf für Webmail kopieren. Das Formular überträgt keine Daten an einen Server.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-6 text-sm text-muted-foreground">

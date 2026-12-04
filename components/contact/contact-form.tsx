@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2 } from "lucide-react";
 import { contactFormSchema, type ContactFormValues } from "@/lib/contact-schema";
 import { siteConfig } from "@/content/site-config";
 import { Label, Input, Textarea, FieldError } from "@/components/ui/form-fields";
@@ -13,7 +12,7 @@ import { Button } from "@/components/ui/button";
 // Formularversand (`/api/contact`) steht dort nicht zur Verfügung. Das
 // Formular öffnet daher das E-Mail-Programm der Nutzerin/des Nutzers mit
 // vorausgefüllter Nachricht (mailto:), statt Daten an einen Server zu senden.
-function buildMailtoUrl(values: ContactFormValues) {
+function buildDraft(values: ContactFormValues) {
   const subject = `[Portfolio] ${values.subject}`;
   const body = [
     `Name: ${values.name}`,
@@ -25,11 +24,15 @@ function buildMailtoUrl(values: ContactFormValues) {
     .filter((line) => line !== null)
     .join("\n");
 
-  return `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return { recipient: siteConfig.email, subject, body };
 }
 
 export function ContactForm() {
-  const [submitted, setSubmitted] = useState(false);
+  const [draft, setDraft] = useState<ReturnType<typeof buildDraft> | null>(null);
+  const [draftIsStale, setDraftIsStale] = useState(false);
+  const [draftStatus, setDraftStatus] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+  const copyAttempt = useRef(0);
 
   const {
     register,
@@ -40,14 +43,53 @@ export function ContactForm() {
     defaultValues: { name: "", email: "", company: "", subject: "", message: "", website: "" },
   });
 
-  function onSubmit(values: ContactFormValues) {
-    // Honeypot: Bots, die das Feld ausfüllen, scheitern bereits an der Zod-Validierung.
-    window.location.assign(buildMailtoUrl(values));
-    setSubmitted(true);
+  function prepareDraft(values: ContactFormValues, openMailApp: boolean) {
+    const nextDraft = buildDraft(values);
+    setDraft(nextDraft);
+    setDraftIsStale(false);
+    copyAttempt.current += 1;
+    setCopyStatus("");
+
+    const notSent = "Das Formular hat keine E-Mail verschickt.";
+    if (!openMailApp) {
+      setDraftStatus(`Ihr Entwurf steht unten zum Kopieren bereit. ${notSent}`);
+      return;
+    }
+
+    const subject = encodeURIComponent(nextDraft.subject);
+    const body = encodeURIComponent(nextDraft.body.replace(/\r?\n/g, "\r\n"));
+    try {
+      window.location.assign(`mailto:${nextDraft.recipient}?subject=${subject}&body=${body}`);
+      setDraftStatus(`Die Website hat versucht, Ihr E-Mail-Programm zu öffnen. Falls es sich nicht öffnet, kopieren Sie den Entwurf unten. ${notSent}`);
+    } catch {
+      setDraftStatus(`Das E-Mail-Programm konnte nicht geöffnet werden. Sie können den Entwurf unten kopieren. ${notSent}`);
+    }
+  }
+
+  function markDraftStale() {
+    if (!draft || draftIsStale) return;
+    setDraftIsStale(true);
+    setDraftStatus("Der Entwurf ist nicht mehr aktuell. Aktualisieren Sie ihn, bevor Sie ihn kopieren.");
+    copyAttempt.current += 1;
+    setCopyStatus("");
+  }
+
+  async function copyDraftField(label: string, value: string) {
+    if (draftIsStale) return;
+    const attempt = ++copyAttempt.current;
+    setCopyStatus("");
+    let result: string;
+    try {
+      await navigator.clipboard.writeText(value);
+      result = `${label} kopiert.`;
+    } catch {
+      result = `${label} konnte nicht automatisch kopiert werden. Bitte markieren und kopieren Sie den Text im Feld.`;
+    }
+    if (attempt === copyAttempt.current) setCopyStatus(result);
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+    <form onSubmit={(event) => void handleSubmit((values) => prepareDraft(values, true))(event)} onChange={markDraftStale} noValidate className="space-y-5">
       {/* Honeypot-Feld: für Menschen unsichtbar, Bots füllen es häufig aus */}
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
@@ -84,19 +126,43 @@ export function ContactForm() {
         <FieldError id="message-error">{errors.message?.message}</FieldError>
       </div>
 
-      <Button type="submit" size="lg" className="w-full sm:w-auto">
-        E-Mail vorbereiten
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" size="lg" className="w-full sm:w-auto">
+          Im E-Mail-Programm öffnen
+        </Button>
+        <Button type="button" variant="secondary" size="lg" className="w-full sm:w-auto"
+          onClick={(event) => void handleSubmit((values) => prepareDraft(values, false))(event)}>
+          {draftIsStale ? "Entwurf aktualisieren" : "Für Webmail vorbereiten"}
+        </Button>
+      </div>
 
-      {submitted && (
-        <p role="status" className="flex items-start gap-2 rounded-[var(--radius-sm)] border border-success/30 bg-success/10 p-4 text-sm text-foreground">
-          <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
-          <span>
-            Ihr E-Mail-Programm sollte sich mit der vorbereiteten Nachricht geöffnet haben. Die Nachricht ist
-            erst verschickt, wenn Sie sie dort absenden. Falls sich nichts geöffnet hat, schreiben Sie mir
-            bitte direkt an {siteConfig.email}.
-          </span>
-        </p>
+      <p role="status" className={draftStatus ? "text-sm text-foreground" : "sr-only"}>{draftStatus}</p>
+
+      {draft && (
+        <section aria-labelledby="contact-draft-heading" className="space-y-4 rounded-[var(--radius-md)] border border-border bg-surface/55 p-4 sm:p-6">
+          <h2 id="contact-draft-heading" className="font-display text-lg font-semibold text-foreground">E-Mail-Entwurf</h2>
+          {!draftIsStale && <p className="text-sm text-muted-foreground">Übernehmen Sie die Felder in eine neue E-Mail. Sie können den Text auch direkt markieren und kopieren.</p>}
+          <fieldset aria-label="Entwurfsfelder" disabled={draftIsStale} className="min-w-0 space-y-4">
+            {([
+              ["recipient", "Empfänger", draft.recipient],
+              ["subject", "Betreff", draft.subject],
+              ["body", "Nachricht", draft.body],
+            ] as const).map(([field, label, value]) => (
+              <div key={field}>
+                <Label htmlFor={`draft-${field}`}>{label} im Entwurf</Label>
+                {field === "body" ? (
+                  <Textarea id={`draft-${field}`} value={value} readOnly />
+                ) : (
+                  <Input id={`draft-${field}`} value={value} readOnly />
+                )}
+                <Button type="button" size="sm" variant="secondary" className="mt-2 disabled:cursor-not-allowed disabled:opacity-50" onClick={() => void copyDraftField(label, value)}>
+                  {label} kopieren
+                </Button>
+              </div>
+            ))}
+          </fieldset>
+          <p role="status" className={copyStatus ? "text-sm text-foreground" : "sr-only"}>{copyStatus}</p>
+        </section>
       )}
     </form>
   );
