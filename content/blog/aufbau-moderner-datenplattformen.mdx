@@ -1,41 +1,23 @@
 ---
-title: "Aufbau moderner Datenplattformen"
-description: "Warum die Medaillon-Architektur (Bronze, Silver, Gold) heute ein sinnvoller Standard für skalierbare Datenplattformen ist – und wo ihre Grenzen liegen."
+title: "Vom CSV zur Kennzahl: Mein Retail-Lakehouse"
+description: "Was Bronze, Silver und Gold im Databricks-Portfolio-Projekt voneinander trennen und wie sich die Ergebnisse prüfen lassen."
 date: "2026-05-04"
 category: "Data Engineering"
-tags: ["Data Platforms", "Architektur", "Lakehouse"]
+tags: ["Databricks", "Lakehouse", "SQL"]
 ---
 
-Eine Datenplattform ist selten das Problem – das Problem ist fast immer die fehlende Struktur darunter. Rohdaten, Transformationen und Reporting-Logik landen in einem Topf, niemand weiß mehr genau, welche Tabelle „die Wahrheit" ist, und jede Änderung fühlt sich an wie eine Operation am offenen Herzen.
+Wenn der Tagesumsatz im Reporting nicht passt, will ich wissen, an welcher Stelle sich die Zahl verändert hat. Kam eine Zeile schon doppelt aus der Quelle? Wurde sie beim Bereinigen aussortiert? Oder zählt die Kennzahl etwas anderes als erwartet? Für solche Fragen habe ich mein [Retail-Lakehouse in Databricks](/projekte/databricks-retail-lakehouse/) in drei Schichten aufgebaut.
 
-## Warum Schichten helfen
+## Von den CSV-Dateien zur Umsatzkennzahl
 
-Eine bewährte Antwort darauf ist die Medaillon-Architektur mit drei klar abgegrenzten Schichten:
+**Bronze:** Die Eingabedateien für Kunden, Produkte und Bestellungen landen zunächst in Delta-Tabellen. Damit ist der eingelesene Stand vom späteren Analysemodell getrennt.
 
-- **Bronze** – Rohdaten, so nah wie möglich am Quellsystem, unverändert und vollständig historisiert.
-- **Silver** – bereinigte, validierte und harmonisierte Daten, bereits mit einheitlichen Typen und Schlüsseln.
-- **Gold** – aggregierte, geschäftsnahe Modelle, die direkt für Reporting und Analytics genutzt werden.
+**Silver:** Hier bekommen die Daten ihre Typen und Schlüssel. Für den aktuellen Kundenstand entscheidet bei mehreren Datensätzen pro Kunde der Zeitstempel `updated_at` über die Reihenfolge. Eine separate Kundendimension mit SCD Typ 2 zeigt, wie sich Änderungen historisieren lassen, statt den alten Stand einfach zu überschreiben.
 
-Diese Trennung ist kein Selbstzweck. Sie sorgt dafür, dass ein fehlerhafter Wert in einem Quellsystem nicht sofort das gesamte Reporting verfälscht, sondern kontrolliert in einer Schicht abgefangen werden kann.
+**Gold:** Aus den aufbereiteten Daten entstehen Tabellen für Tagesumsatz, Produktumsatz und umsatzstarke Kunden. Das Reporting muss die Bereinigung nicht noch einmal nachbauen.
 
-```python
-# Vereinfachtes Beispiel einer Silver-Transformation
-def clean_orders(df):
-    return (
-        df.dropna(subset=["order_id", "customer_id"])
-        .withColumn("order_date", to_date("order_date"))
-        .dropDuplicates(["order_id"])
-    )
-```
+## Woran ich den Aufbau prüfen kann
 
-## Orchestrierung als Rückgrat
+Im [öffentlichen Repository](https://github.com/Marlediv/databricks-retail-lakehouse) ist die Reihenfolge der SQL-Schritte dokumentiert. Die [Validierungsabfragen](https://github.com/Marlediv/databricks-retail-lakehouse/blob/main/sql/06_validation.sql) prüfen unter anderem Zeilenzahlen und ob ein Kunde mehr als einen aktuellen Datensatz hat. Das sind konkrete Einstiegspunkte, wenn ein Ergebnis nicht plausibel aussieht. Sie belegen weder ein produktives Setup noch eine bestimmte Laufzeit.
 
-Ohne verlässliche Orchestrierung bleibt jede Architektur Theorie. Abhängigkeiten zwischen Schichten müssen explizit modelliert werden: Gold-Modelle dürfen erst laufen, wenn die zugehörigen Silver-Tabellen erfolgreich aktualisiert wurden. Tools wie Airflow oder native Orchestrierung in Databricks machen diese Abhängigkeiten sichtbar und testbar, statt sie implizit im Kopf einzelner Teammitglieder zu halten.
-
-## Wo die Architektur an Grenzen stößt
-
-Die Medaillon-Architektur ist kein Selbstläufer für jeden Anwendungsfall. Bei sehr kleinen Datenmengen oder einzelnen, isolierten Auswertungen erzeugt sie unnötigen Overhead. Und sie ersetzt keine Data-Governance – eine sauber geschichtete Plattform mit undokumentierten Definitionen ist nur eine besser organisierte Unübersichtlichkeit.
-
-## Fazit
-
-Struktur schlägt Schnelligkeit. Eine klar geschichtete Plattform macht Datenflüsse nachvollziehbar, Fehler eingrenzbar und neue Anforderungen einfacher umsetzbar – vorausgesetzt, sie wird konsequent mit Orchestrierung, Tests und Dokumentation kombiniert statt als reines Ordnerschema verstanden.
+Das [Medallion-Muster](https://docs.databricks.com/aws/en/lakehouse/medallion) hilft mir hier, die Zuständigkeit jeder Schicht zu erklären. Für eine einmalige Auswertung würde ich nicht automatisch drei Schichten anlegen. In diesem Projekt lohnt sich die Trennung, weil derselbe Datenbestand mehrere Kennzahlen speist und der Kundenstand historisiert wird.
