@@ -39,8 +39,13 @@ npm run dev
 |---|---|
 | `npm run dev` | Entwicklungsserver unter `http://localhost:3000` |
 | `npm run build` | Statischer Export nach `out/` |
+| `npm run check:export` | Mindestumfang und direkte lokale Referenzen in `out/` prüfen |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript-Prüfung ohne Build |
+
+Den Export lokal mit `npm run build && npm run check:export` prüfen. Der Check läuft auch in
+Pull Requests und stoppt die Veröffentlichung bei fehlenden Seiten, lokalen Referenzen oder
+fehlendem bzw. ungültigem Vorschaubild; externe Links und die GitHub-API fragt er nicht ab.
 
 Den fertigen Export lokal ansehen:
 
